@@ -1,0 +1,365 @@
+## Aplikasi Booking Jasa Potong Rambut (Multi-User + Admin Panel)
+
+---
+
+## 1. 🔐 Role & Hak Akses (WAJIB DIPISAH)
+
+### 👤 Customer (User)
+
+* Booking layanan
+* Melihat status order
+* Melihat history pribadi
+* Tidak bisa akses admin panel
+
+---
+
+### 🧑‍💼 Admin
+
+* Full akses ke sistem
+* Mengelola barber, harga, promo, banner
+* Mengelola booking
+* Akses khusus ke **Admin Panel**
+
+---
+
+### ✂️ Barber (Opsional Role terpisah)
+
+* Update status order (OTW / selesai)
+* Melihat jadwal kerja
+
+---
+
+## 2. 🔑 SISTEM LOGIN & LOGOUT (MULTI USER)
+
+### Fitur:
+
+* Register akun (Customer)
+* Login:
+
+  * Email + password
+  * No HP (OTP opsional)
+* Logout
+
+---
+
+### 🔒 Sistem Proteksi Akses
+
+* Gunakan **Role-Based Access Control (RBAC)**
+
+Contoh:
+
+* `/admin/*` → hanya ADMIN
+* `/booking` → hanya USER login
+* `/barber` → barber/admin
+
+---
+
+## 3. 🧑‍💼 ADMIN PANEL (KHUSUS ADMIN)
+
+Admin panel bisa berbentuk:
+
+* Web dashboard (recommended)
+* atau halaman khusus di aplikasi
+
+---
+
+### 📊 Dashboard Admin
+
+* Total booking
+* Total user
+* Pendapatan
+* Booking hari ini
+
+---
+
+### ✂️ Manajemen Tukang Cukur (Barber)
+
+Admin bisa:
+
+* Tambah barber
+* Edit barber
+* Hapus barber
+* Set:
+
+  * Nama
+  * Foto
+  * Rating
+  * Jadwal kerja
+
+---
+
+### 💰 Manajemen Harga & Layanan
+
+* Tambah layanan (haircut, shave, dll)
+* Edit harga
+* Set durasi layanan
+
+---
+
+### 🎁 Manajemen Promo
+
+* Tambah promo
+* Edit promo
+* Hapus promo
+* Tipe:
+
+  * Diskon %
+  * Potongan harga
+
+---
+
+### 🖼️ Manajemen Banner
+
+* Upload banner
+* Edit banner
+* Banner tampil di halaman home user
+
+---
+
+### 📅 Manajemen Booking
+
+* Lihat semua booking
+* Filter:
+
+  * Tanggal
+  * Status
+* Update status manual (opsional)
+
+---
+
+## 4. 📲 USER APP (CUSTOMER)
+
+---
+
+### 🏠 Home
+
+* Banner (dari admin)
+* List barbershop
+* Promo aktif
+
+---
+
+### 📅 Booking Flow
+
+1. Pilih layanan
+2. Pilih barber
+3. Pilih tanggal & jam
+4. Konfirmasi
+5. Selesai
+
+---
+
+## 5. 🔔 SISTEM NOTIFIKASI ORDER (PENTING)
+
+Setiap booking punya status:
+
+### Status:
+
+* **Pending**
+* **Diterima**
+* **OTW (Barber siap / menuju / siap melayani)**
+* **Selesai**
+* **Dibatalkan**
+
+---
+
+### Notifikasi ke User:
+
+User akan menerima notifikasi saat:
+
+* ✅ Order diterima
+* 🚶‍♂️ Barber OTW / siap
+* ✂️ Order selesai
+
+---
+
+### Tampilan di App:
+
+Di halaman booking user:
+
+* Status real-time
+* Timeline progress
+
+Contoh:
+
+```
+[✓] Booking dibuat
+[✓] Diterima barber
+[→] OTW
+[ ] Selesai
+```
+
+---
+
+## 6. 📜 HISTORY BOOKING (PER USER)
+
+Setiap user memiliki:
+
+* Riwayat booking pribadi
+* Tidak bisa melihat user lain
+
+---
+
+### Isi History:
+
+* Tanggal
+* Barber
+* Layanan
+* Harga
+* Status
+
+---
+
+### Fitur tambahan:
+
+* Repeat booking
+* Review barber
+
+---
+
+## 7. 🔄 FLOW UPDATE STATUS
+
+### Dari Barber/Admin:
+
+* Accept → status: DITERIMA
+* Start → status: OTW
+* Finish → status: SELESAI
+
+---
+
+### Trigger otomatis:
+
+* Kirim notifikasi ke user
+* Update UI real-time
+
+---
+
+## 8. 🧠 SISTEM BACKEND LOGIC
+
+### Validasi:
+
+* User harus login untuk booking
+* Admin only akses:
+
+  * Barber
+  * Promo
+  * Banner
+  * Harga
+
+---
+
+### Security:
+
+* JWT Token
+* Middleware:
+
+  * `isAdmin`
+  * `isUser`
+
+---
+
+## 9. 🗄️ UPDATE STRUKTUR DATABASE
+
+### Users
+
+* id
+* name
+* email
+* password
+* role (admin/user/barber)
+
+---
+
+### Barber
+
+* id
+* name
+* photo
+* schedule
+* rating
+
+---
+
+### Services
+
+* id
+* name
+* price
+* duration
+
+---
+
+### Booking
+
+* id
+* user_id
+* barber_id
+* service_id
+* date
+* time
+* status
+
+---
+
+### Banner
+
+* id
+* image_url
+* active
+
+---
+
+### Promo
+
+* id
+* title
+* discount
+* active
+
+---
+
+### Notification
+
+* id
+* user_id
+* title
+* message
+* status_read
+
+---
+
+## 10. 🔔 NOTIF SYSTEM
+
+Gunakan:
+
+* Firebase Cloud Messaging (FCM)
+
+Trigger:
+
+* Status berubah → kirim notif
+
+---
+
+## 11. 🎯 UX FLOW (SIMPLE & CEPAT)
+
+Target:
+
+* Booking selesai ≤ 1 menit
+* UI clean
+
+---
+
+## 12. 🚀 FITUR WAJIB (SUMMARY)
+
+✅ Login & Logout
+✅ Multi user (admin & customer)
+✅ Admin panel
+✅ CRUD barber
+✅ CRUD harga & layanan
+✅ CRUD banner
+✅ CRUD promo
+✅ Booking system
+✅ Status order (diterima, OTW, selesai)
+✅ Notifikasi real-time
+✅ History per user
+
